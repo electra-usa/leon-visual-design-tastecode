@@ -38,6 +38,7 @@ import {
   IconDots as Ellipsis,
   IconFolderOpen as FolderOpen,
   IconFolderPlus as FolderPen,
+  IconHelpCircle as HelpCircle,
   IconGitPullRequest as GitPullRequest,
   IconLayoutColumns as SplitColumns,
   IconLayoutSidebarLeftCollapse as PanelLeftClose,
@@ -304,6 +305,8 @@ function SidebarComponent(props: {
   onOpenSettings: (section?: 'profile') => void
   /** Present only when this build can send feedback. */
   onSendFeedback?: (() => void) | undefined
+  /** Reopens the hideable getting-started guide. */
+  onShowGuide?: (() => void) | undefined
 }) {
   const keybindings = props.keybindings ?? DEFAULT_KEYBINDINGS
   const profileDisplayName = props.profileIdentity?.displayName.trim() || 'Local profile'
@@ -1025,6 +1028,22 @@ function SidebarComponent(props: {
                           title="Edit profile"
                         />
                       </button>
+                      {props.onShowGuide ? (
+                        <button
+                          type="button"
+                          className="menu__item"
+                          onClick={() => {
+                            props.onShowGuide?.()
+                            closeOnNarrowViewport()
+                            close()
+                          }}
+                        >
+                          <DialogAction
+                            icon={<HelpCircle size={14} aria-hidden />}
+                            title="Getting started guide"
+                          />
+                        </button>
+                      ) : null}
                       {props.onSendFeedback ? (
                         <button
                           type="button"

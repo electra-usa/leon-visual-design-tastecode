@@ -30,7 +30,8 @@ in by merging his branch into this one.
 - **What:** a small panel in the bottom-right corner that walks through the first steps
   (sign in, open a project folder, set up Git, pick a model, Local vs Isolated, Design mode,
   review, undo). Opens every time the app starts (Electra's choice); × hides it until the next
-  launch; **⋯ > Getting started guide** brings it back sooner.
+  launch; to bring it back sooner, click your name in the bottom-left corner, then
+  **Getting started guide** (also still in the chat title's ⋯ menu).
 - **Where:** `apps/web/src/ui/GettingStarted.tsx`, `apps/web/src/styles/getting-started.css`,
   wiring in `App.tsx` and `ui/StageHeader.tsx`. Nothing is saved about hiding it.
 

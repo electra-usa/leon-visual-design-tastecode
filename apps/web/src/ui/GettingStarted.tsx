@@ -14,7 +14,7 @@ const STEPS: Step[] = [
     title: '1. Sign in to an AI',
     body: [
       'TasteCode drives the AI tools already on this computer: Claude Code, Codex and Grok.',
-      'Open the ⋯ button next to the chat title, choose Settings, then Providers to see which ones are signed in.',
+      'Click your name in the bottom-left corner, choose Settings, then Providers to see which ones are signed in.',
     ],
   },
   {
@@ -22,7 +22,7 @@ const STEPS: Step[] = [
     body: [
       'A project is the folder the AI works in, such as a website folder.',
       'In the left sidebar, find the Projects heading and click the + beside it (New project), then pick the folder.',
-      'You can also drag a folder onto the sidebar. No sidebar? Open ⋯ and choose Toggle sidebar.',
+      'You can also drag a folder onto the sidebar. No sidebar? Press Ctrl+B to show it.',
     ],
   },
   {
@@ -55,7 +55,7 @@ const STEPS: Step[] = [
     title: '7. Ask, then review',
     body: [
       'Type what you want and press Enter.',
-      'To see what changed, open ⋯ and choose Toggle workspace tools, then the Review tab. Commit changes there saves them in Git.',
+      'To see what changed, click Show workspace tools in the top-right corner (or press Ctrl+Shift+B), then the Review tab. Commit changes there saves them in Git.',
     ],
   },
   {
@@ -76,7 +76,7 @@ export function GettingStarted(props: { onHide: () => void }) {
           type="button"
           className="getting-started__hide"
           aria-label="Hide guide"
-          title="Hide guide until next launch (or reopen from ⋯ > Getting started guide)"
+          title="Hide guide until next launch (reopen it by clicking your name in the bottom-left corner, then Getting started guide)"
           onClick={props.onHide}
         >
           <X size={14} aria-hidden />

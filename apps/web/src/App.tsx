@@ -7954,6 +7954,7 @@ export function App({ transport: givenTransport }: { transport?: Transport } = {
           onOpenSearch={openSidebarSearch}
           onOpenPullRequests={openPullRequests}
           onOpenSettings={openSettings}
+          onShowGuide={showGuide}
           onSendFeedback={feedback.status.enabled ? openAccountFeedback : undefined}
         />
 
