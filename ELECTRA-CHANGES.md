@@ -37,15 +37,27 @@ in by merging his branch into this one.
 
 ## Building and installing
 
-From the repo folder, with Node 24 and pnpm (via `corepack pnpm`):
+From the repo folder, with Node 24 (pnpm comes through corepack):
 
 ```text
 corepack pnpm install --frozen-lockfile
-corepack pnpm --filter @harness/desktop dist
+node scripts/electra-build.mjs
 ```
 
-The installer lands in `release\TasteCode-<version>-win-x64.exe`. Close TasteCode, then run it
-(or run it with `/S` for a silent per-user install).
+`scripts/electra-build.mjs` handles the two things that broke builds on this machine:
+
+- **pnpm not on PATH.** The desktop build calls `pnpm` by name; the script puts a small
+  shim that forwards to `corepack pnpm` first on PATH, for that build only. It also clears
+  `ELECTRON_RUN_AS_NODE`, which agent shells sometimes set.
+- **Smart App Control blocks the installer** (`spawn UNKNOWN`, and a tiny ~280 KB .exe in
+  `release\`). The app itself still builds into `release\win-unpacked`. If only screen
+  (renderer) code changed, run `node scripts/electra-build.mjs --swap-web`: it copies the
+  new `resources\web` folder into the installed app and keeps the old one in
+  `Documents\TasteCode Backups`. Changes to the server or desktop shell still need the
+  real installer, so retry later in that case.
+
+Close TasteCode fully first; it keeps background processes after the window closes (check
+Task Manager for "Taste Code"). When the installer does build, the script runs it silently.
 
 ## Getting Leon's updates
 
