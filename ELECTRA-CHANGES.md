@@ -42,6 +42,9 @@ in by merging his branch into this one.
   drive root and the home folder are left alone. If it fails, the project is still added
   and the Set up Git button stays available. Everything stays on this computer; nothing is
   sent to GitHub.
+- **Every launch, too:** the first time the app loads its project list after starting, it
+  runs the same setup over every saved project that still has no Git, one at a time, in the
+  background.
 - **Where:** `autoInitCheckout` in `apps/server/src/workspace-git.ts`, called from
   `projects.add` in `apps/server/src/server.ts`; guide step 3 reworded.
 

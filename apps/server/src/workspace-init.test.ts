@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { autoInitCheckout, initCheckout } from './workspace-git.js'
+import { autoInitCheckout, autoInitProjects, initCheckout } from './workspace-git.js'
 
 const temporary: string[] = []
 
@@ -100,5 +100,30 @@ describe('autoInitCheckout', () => {
       throw new Error('This folder already uses Git.')
     })
     expect(done).toBe(false)
+  })
+})
+
+describe('autoInitProjects', () => {
+  it('sets up each saved project in turn and reports the ones it set up', async () => {
+    const seen: string[] = []
+    const done = await autoInitProjects(['a', 'b', 'c'], async (folder) => {
+      seen.push(folder)
+      return folder !== 'b'
+    })
+    expect(seen).toEqual(['a', 'b', 'c'])
+    expect(done).toEqual(['a', 'c'])
+  })
+
+  it('sets up a real folder without Git and leaves a Git folder alone', async () => {
+    vi.stubEnv('GIT_AUTHOR_NAME', 'Test')
+    vi.stubEnv('GIT_AUTHOR_EMAIL', 'test@example.com')
+    vi.stubEnv('GIT_COMMITTER_NAME', 'Test')
+    vi.stubEnv('GIT_COMMITTER_EMAIL', 'test@example.com')
+    const plain = await folder()
+    const existing = await folder()
+    git(existing, ['init', '--quiet'])
+    const done = await autoInitProjects([plain, existing])
+    expect(done).toEqual([plain])
+    expect(git(plain, ['log', '--format=%s'])).toBe('Starting point')
   })
 })

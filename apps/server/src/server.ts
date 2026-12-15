@@ -55,7 +55,7 @@ import { imageFileName, materializeAttachment, readAttachmentImage } from './upl
 import type { UsageHistoryService } from './usage-history.js'
 import { usageSummaryWithLimits } from './usage-summary.js'
 import { listWorkspaceBranches, readWorkspace } from './workspace.js'
-import { autoInitCheckout, commitCheckout, initCheckout, pushCheckout } from './workspace-git.js'
+import { autoInitCheckout, autoInitProjects, commitCheckout, initCheckout, pushCheckout } from './workspace-git.js'
 import {
   listWorkspaceDirectory,
   readWorkspaceTextFile,
@@ -172,6 +172,9 @@ export function startServer(
     throw error
   }
   restoreProviderExecutablePaths(store)
+  // Electra's fork: once per launch, give any saved project without Git its save history.
+  // Latched so it runs on the first project list the app asks for, not on every request.
+  let savedProjectsChecked = false
   const ownWindow = options.instanceToken ? instanceProtocol(options.instanceToken) : undefined
   let wss: WebSocketServer
   try {
@@ -1361,6 +1364,12 @@ export function startServer(
         lifecycleScheduler.refreshIfDue()
         const projects = store.projects()
         const threads = store.sidebarThreads()
+        if (!savedProjectsChecked) {
+          savedProjectsChecked = true
+          void autoInitProjects(projects.map((project) => resolveWorkspacePath(project.path))).catch(
+            () => undefined,
+          )
+        }
         const queuedThreadIds = store.queuedThreadIds()
         reportStartupMilestone('server-projects-store-ready')
         const projected = projectList(projects, threads, queuedThreadIds, projectListState)

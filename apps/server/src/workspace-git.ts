@@ -239,6 +239,20 @@ export async function autoInitCheckout(
   }
 }
 
+/**
+ * Runs autoInitCheckout over every saved project, one at a time, so projects added
+ * before automatic setup existed (or whose setup failed) also get Git. Returns the
+ * folders it set up.
+ */
+export async function autoInitProjects(
+  folders: readonly string[],
+  init: (cwd: string) => Promise<boolean> = (folder) => autoInitCheckout(folder),
+): Promise<string[]> {
+  const done: string[] = []
+  for (const folder of folders) if (await init(folder)) done.push(folder)
+  return done
+}
+
 const nodeFiles = {
   exists: async (file: string) =>
     stat(file).then(
