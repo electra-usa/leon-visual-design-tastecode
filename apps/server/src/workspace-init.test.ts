@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { initCheckout } from './workspace-git.js'
+import { autoInitCheckout, initCheckout } from './workspace-git.js'
 
 const temporary: string[] = []
 
@@ -75,5 +75,30 @@ describe('initCheckout', () => {
     git(cwd, ['init', '--quiet'])
 
     await expect(initCheckout(cwd)).rejects.toThrow('already uses Git')
+  })
+})
+
+describe('autoInitCheckout', () => {
+  it('sets up Git for a new project folder', async () => {
+    const calls: string[] = []
+    const done = await autoInitCheckout(path.join(os.tmpdir(), 'some-project'), async (cwd) => {
+      calls.push(cwd)
+    })
+    expect(done).toBe(true)
+    expect(calls).toEqual([path.join(os.tmpdir(), 'some-project')])
+  })
+
+  it('leaves the home folder and drive roots alone', async () => {
+    const init = vi.fn(async () => {})
+    expect(await autoInitCheckout(os.homedir(), init)).toBe(false)
+    expect(await autoInitCheckout(path.parse(os.tmpdir()).root, init)).toBe(false)
+    expect(init).not.toHaveBeenCalled()
+  })
+
+  it('never throws, so adding the project still works', async () => {
+    const done = await autoInitCheckout(path.join(os.tmpdir(), 'already-git'), async () => {
+      throw new Error('This folder already uses Git.')
+    })
+    expect(done).toBe(false)
   })
 })

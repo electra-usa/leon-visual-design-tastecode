@@ -55,7 +55,7 @@ import { imageFileName, materializeAttachment, readAttachmentImage } from './upl
 import type { UsageHistoryService } from './usage-history.js'
 import { usageSummaryWithLimits } from './usage-summary.js'
 import { listWorkspaceBranches, readWorkspace } from './workspace.js'
-import { commitCheckout, initCheckout, pushCheckout } from './workspace-git.js'
+import { autoInitCheckout, commitCheckout, initCheckout, pushCheckout } from './workspace-git.js'
 import {
   listWorkspaceDirectory,
   readWorkspaceTextFile,
@@ -1389,6 +1389,8 @@ export function startServer(
       case 'projects.add': {
         const p = parseParams(method, params)
         const project = store.addProject(p.path, p.name)
+        // Electra's fork: every new project gets Git, so chats can run isolated right away.
+        await autoInitCheckout(resolveWorkspacePath(project.path))
         refreshProviderHistory()
         return project
       }

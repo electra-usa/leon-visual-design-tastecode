@@ -1,4 +1,5 @@
 import { stat, writeFile } from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
 import { captureCli, spawnCli } from '@harness/proc/cli'
 import { ownershipRefusal } from './git-ownership.js'
@@ -214,6 +215,27 @@ export async function initCheckout(
         'Git needs your name and email before it can save. Set them in Git, then try again.',
       )
     throw gitError(committed, 'Git set up the folder but could not save the starting point.')
+  }
+}
+
+/**
+ * Sets up Git for a newly added project when it has none, so every project can run
+ * isolated chats without a separate step. Never throws: a folder that already uses Git,
+ * a drive root or the home folder is left alone, and any failure leaves the project
+ * added and the manual Set up Git button still offered. Returns whether it set Git up.
+ */
+export async function autoInitCheckout(
+  cwd: string,
+  init: (cwd: string) => Promise<void> = (folder) => initCheckout(folder),
+): Promise<boolean> {
+  const folder = path.resolve(cwd)
+  if (folder === path.parse(folder).root) return false
+  if (folder.toLowerCase() === path.resolve(os.homedir()).toLowerCase()) return false
+  try {
+    await init(folder)
+    return true
+  } catch {
+    return false
   }
 }
 

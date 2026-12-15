@@ -35,6 +35,21 @@ in by merging his branch into this one.
 - **Where:** `apps/web/src/ui/GettingStarted.tsx`, `apps/web/src/styles/getting-started.css`,
   wiring in `App.tsx` and `ui/StageHeader.tsx`. Nothing is saved about hiding it.
 
+### 4. Git set up automatically for every new project (2026-12-15)
+
+- **What:** adding a project folder now runs the same steps as **Set up Git** (git init on
+  `main`, starter .gitignore, "Starting point" commit). Folders that already use Git, a
+  drive root and the home folder are left alone. If it fails, the project is still added
+  and the Set up Git button stays available. Everything stays on this computer; nothing is
+  sent to GitHub.
+- **Where:** `autoInitCheckout` in `apps/server/src/workspace-git.ts`, called from
+  `projects.add` in `apps/server/src/server.ts`; guide step 3 reworded.
+
+### 5. Reopen the guide from the account menu (2026-12-15)
+
+- Click your name (bottom-left) > **Getting started guide**. Guide steps no longer point to
+  the chat title's ⋯ menu.
+
 ## Building and installing
 
 From the repo folder, with Node 24 (pnpm comes through corepack):

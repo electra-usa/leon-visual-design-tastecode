@@ -26,10 +26,10 @@ const STEPS: Step[] = [
     ],
   },
   {
-    title: '3. Set up Git (first time only)',
+    title: '3. Git is set up for you',
     body: [
       'Git keeps a save history, so you can undo work and run chats side by side.',
-      'Under the message box, click Local, then Set up Git. If Isolated is already clickable, the folder is set up.',
+      'TasteCode sets up Git by itself when you add a project folder. If Isolated is not clickable under the message box, click Local, then Set up Git.',
     ],
   },
   {
